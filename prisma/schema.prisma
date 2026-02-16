@@ -1,0 +1,41 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+
+model Merchant {
+    id        Int      @id @default(autoincrement())
+    name      String   @unique
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    transactions LegacyTransaction[]
+
+    @@map("merchants")
+}
+
+model LegacyTransaction {
+    id          Int      @id @default(autoincrement())
+    txnId       String   @unique @map("txn_id")
+    description String
+    amount      Decimal  @db.Decimal(12, 2)
+    rawAmount   String   @map("raw_amount")
+    currency    String   @db.VarChar(3)
+    date        DateTime
+    category    String?
+    merchantId  Int      @map("merchant_id")
+
+    merchant Merchant @relation(fields: [merchantId], references: [id])
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@index([category])
+    @@index([merchantId])
+    @@index([date])
+    @@map("legacy_transactions")
+}
